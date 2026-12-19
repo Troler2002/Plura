@@ -1,16 +1,18 @@
-using System;
+﻿using System;
 using System.Threading;
+using Windows.ApplicationModel.Core;
 using Windows.Media.Core;
 using Windows.Media.Playback;
+using Windows.UI.Core;
 
 namespace Plura.Services.Streaming.OnDevice
 {
     /// <summary>
     /// Mantiene vivo el proceso de la app mientras el relay emite y otra app o
-    /// juego está en primer plano. Xbox permite que una app con audio de fondo
-    /// siga ejecutándose; el archivo es silencio, así que no se oye nada.
+    /// juego esta en primer plano. Xbox permite que una app con audio de fondo
+    /// siga ejecutandose; el archivo es silencio, asi que no se oye nada.
     ///
-    /// El silencio se vigila también con un temporizador: si Xbox pausa el
+    /// El silencio se vigila tambien con un temporizador: si Xbox pausa el
     /// reproductor al cambiar de juego, un cambio de estado no siempre vuelve a
     /// dispararse y la app acababa congelada con el relay "en vivo" en la UI.
     /// </summary>
@@ -44,8 +46,8 @@ namespace Plura.Services.Streaming.OnDevice
         }
 
         /// <summary>
-        /// Lo llama el watchdog del relay: aunque la interfaz esté congelada,
-        /// vuelve a poner el silencio si el sistema lo pausó.
+        /// Lo llama el watchdog del relay: aunque la interfaz este congelada,
+        /// vuelve a poner el silencio si el sistema lo pauso.
         /// </summary>
         public static void EnsureRunning()
         {
@@ -85,8 +87,8 @@ namespace Plura.Services.Streaming.OnDevice
                     {
                         return;
                     }
-                    var session = _player?.PlaybackSession;
-                    state = session == null ? "none" : session.PlaybackState.ToString();
+                    var session = _player == null ? null : _player.PlaybackSession;
+                    state = session == null ? "none" : PlaybackSessionState(session);
                     shouldRearm = session == null ||
                                   session.PlaybackState != MediaPlaybackState.Playing;
                 }
@@ -100,7 +102,7 @@ namespace Plura.Services.Streaming.OnDevice
                 else if ((DateTime.UtcNow - _lastWatchdogLogUtc).TotalSeconds > 120)
                 {
                     _lastWatchdogLogUtc = DateTime.UtcNow;
-                    App.Log("Background keep-alive watchdog: silencio en reproducción.");
+                    App.Log("Background keep-alive watchdog: silencio en reproduccion.");
                 }
             }
             catch (Exception ex)
@@ -113,23 +115,29 @@ namespace Plura.Services.Streaming.OnDevice
             }
         }
 
+        private static string PlaybackSessionState(MediaPlaybackSession session)
+        {
+            try { return session.PlaybackState.ToString(); }
+            catch { return "unknown"; }
+        }
+
         private static void Rearm(string reason)
         {
-            MediaPlayer previous;
             lock (Gate)
             {
                 if ((DateTime.UtcNow - _lastRearmUtc).TotalSeconds < RearmCooldownSeconds)
                 {
                     return;
                 }
-                previous = _player;
-                _player = null;
-                _started = false;
                 _lastRearmUtc = DateTime.UtcNow;
             }
 
             App.Log("Background keep-alive rearm: " + reason);
+            RunOnUi(RearmOnUi);
+        }
 
+        private static void RearmOnUi()
+        {
             MediaPlayer next;
             try
             {
@@ -138,27 +146,44 @@ namespace Plura.Services.Streaming.OnDevice
             catch (Exception ex)
             {
                 App.Log("Background media keep-alive failed: " + ex.Message);
-                // El reproductor anterior sigue sonando si se pudo crear el nuevo;
-                // no lo tiramos cuando la recomposición ha fallado.
-                if (previous != null)
-                {
-                    lock (Gate)
-                    {
-                        _player = previous;
-                        _started = true;
-                    }
-                }
+                // Permitir otro intento pronto si la creacion fallo.
+                lock (Gate) { _lastRearmUtc = DateTime.MinValue; }
                 return;
             }
 
+            MediaPlayer previous;
             lock (Gate)
             {
+                previous = _player;
                 _player = next;
                 _started = true;
             }
-            // Se sustituye solo después de crear el nuevo: nunca hay un hueco
-            // sin sesión de audio que permita a Xbox suspender la app.
+
+            // Se sustituye solo despues de crear y registrar el nuevo: nunca hay
+            // un hueco sin sesion de audio que permita a Xbox suspender la app.
             DisposePlayer(previous);
+        }
+
+        private static void RunOnUi(DispatchedHandler action)
+        {
+            try
+            {
+                var dispatcher = CoreApplication.MainView == null ||
+                                 CoreApplication.MainView.CoreWindow == null
+                    ? null
+                    : CoreApplication.MainView.CoreWindow.Dispatcher;
+                if (dispatcher == null || dispatcher.HasThreadAccess)
+                {
+                    action();
+                    return;
+                }
+                var ignored = dispatcher.RunAsync(CoreDispatcherPriority.Normal, action);
+            }
+            catch (Exception ex)
+            {
+                App.Log("Background keep-alive UI dispatch failed: " + ex.Message);
+                try { action(); } catch { }
+            }
         }
 
         private static MediaPlayer CreatePlayer()
@@ -176,7 +201,7 @@ namespace Plura.Services.Streaming.OnDevice
                 new Uri("ms-appx:///Assets/silence.wav"));
             player.Play();
             App.Log("Background media keep-alive started (state=" +
-                    player.PlaybackSession.PlaybackState + ")");
+                    PlaybackSessionState(player.PlaybackSession) + ")");
             return player;
         }
 
@@ -218,7 +243,7 @@ namespace Plura.Services.Streaming.OnDevice
                 App.Log("Background keep-alive media failed: " + args.Error +
                         (string.IsNullOrWhiteSpace(args.ErrorMessage)
                             ? string.Empty
-                            : " · " + args.ErrorMessage));
+                            : " - " + args.ErrorMessage));
                 Rearm("media-failed");
             }
             catch (Exception ex)
@@ -227,7 +252,7 @@ namespace Plura.Services.Streaming.OnDevice
             }
         }
 
-        public static void Stop()
+        public static void Stop(string reason = null)
         {
             MediaPlayer player;
             lock (Gate)
@@ -236,6 +261,10 @@ namespace Plura.Services.Streaming.OnDevice
                 _player = null;
                 _started = false;
                 _lastRearmUtc = DateTime.MinValue;
+            }
+            if (!string.IsNullOrWhiteSpace(reason))
+            {
+                App.Log("Background media keep-alive stop requested: " + reason);
             }
             DisposePlayer(player);
         }

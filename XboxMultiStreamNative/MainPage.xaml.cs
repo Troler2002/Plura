@@ -1422,7 +1422,7 @@ namespace Plura
             }
             else if (running && noSignal)
             {
-                RelayStatusText.Text = "RELAY SIN SEÑAL";
+                RelayStatusText.Text = "RELAY SIN SENAL";
                 RelayStatusText.Foreground = new SolidColorBrush(Color.FromArgb(255, 255, 196, 92));
                 RelayStatusPill.Background = new SolidColorBrush(Color.FromArgb(255, 74, 52, 8));
             }
@@ -2297,11 +2297,12 @@ namespace Plura
             }
             else if (_relayRunning)
             {
-                // El relay puede estar "running" antes de recibir el primer
-                // segmento útil. Solo mostramos verde cuando hay medios fluyendo.
+                // El relay puede estar ""running"" antes de recibir el primer
+                // segmento útil. Solo mostramos verde cuando hay media real.
                 var flowing = _relayStatus?.Outputs != null &&
-                              _relayStatus.Outputs.Any(o => o.BitrateKbps > 1 || o.Fps > 0);
-                text = flowing ? "EN EMISIÓN · RELAY OK" : "EN VIVO · SIN MEDIA";
+                              _relayStatus.Outputs.Count > 0 &&
+                              _relayStatus.Outputs.All(IsOutputSending);
+                text = flowing ? "EN EMISION - RELAY OK" : "RELAY SIN SENAL";
                 r = flowing ? (byte)126 : (byte)255;
                 g = flowing ? (byte)232 : (byte)176;
                 b = flowing ? (byte)160 : (byte)32;
@@ -2359,15 +2360,21 @@ namespace Plura
 
             if (_consoleMode && _relayRunning)
             {
-                GlobalStatusPill.Background = new SolidColorBrush(Color.FromArgb(255, 230, 0, 35));
-                GlobalStatusDot.Fill = new SolidColorBrush(Color.FromArgb(255, 5, 5, 6));
-                GlobalStatusText.Foreground = new SolidColorBrush(Color.FromArgb(255, 5, 5, 6));
-                GlobalStatusText.Text = live.Count > 0
-                    ? "EN VIVO · " + string.Join(" + ", live)
-                    : "RELAY EN VIVO";
+                var relaySending = _relayStatus != null && IsRelayHealthy(_relayStatus);
+                GlobalStatusPill.Background = relaySending
+                    ? new SolidColorBrush(Color.FromArgb(255, 230, 0, 35))
+                    : new SolidColorBrush(Color.FromArgb(255, 74, 52, 8));
+                GlobalStatusDot.Fill = relaySending
+                    ? new SolidColorBrush(Color.FromArgb(255, 5, 5, 6))
+                    : new SolidColorBrush(Color.FromArgb(255, 255, 196, 92));
+                GlobalStatusText.Foreground = relaySending
+                    ? new SolidColorBrush(Color.FromArgb(255, 5, 5, 6))
+                    : new SolidColorBrush(Color.FromArgb(255, 255, 196, 92));
+                GlobalStatusText.Text = relaySending
+                    ? (live.Count > 0 ? "EN VIVO - " + string.Join(" + ", live) : "RELAY EN VIVO")
+                    : "RELAY SIN SENAL";
                 return;
             }
-
             if (_consoleMode && _channelInfo != null && _channelInfo.Live)
             {
                 GlobalStatusPill.Background = new SolidColorBrush(Color.FromArgb(255, 255, 176, 32));

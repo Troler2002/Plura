@@ -111,7 +111,7 @@ namespace Plura.Services.Streaming.OnDevice
         public async Task<RelayStatus> StopAsync(CancellationToken token)
         {
             StopHealthTimer();
-            BackgroundKeepAlive.Stop();
+            BackgroundKeepAlive.Stop("relay-stop");
             OutputWorker[] workers;
             CancellationTokenSource runCts;
             IDisposable session;
