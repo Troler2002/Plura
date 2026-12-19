@@ -32,7 +32,7 @@ namespace Plura
         private readonly StreamingCoordinator _coordinator;
         private readonly OnDeviceRelayClient _relay;
         private CancellationTokenSource _pageCts = new CancellationTokenSource();
-        // El relay vive más que la página: no se cancela al salir de segundo plano.
+        // El relay vive mÃ¡s que la pÃ¡gina: no se cancela al salir de segundo plano.
         private CancellationTokenSource _relayCts = new CancellationTokenSource();
         private readonly DispatcherTimer _pollTimer;
         private readonly DispatcherTimer _messageTimer;
@@ -60,19 +60,19 @@ namespace Plura
         private readonly List<Uri> _avatarFallbacks = new List<Uri>();
         private string _lastDisplayedTitle = string.Empty;
 
-        // El relay se reanuda solo mientras exista una intención guardada. El
+        // El relay se reanuda solo mientras exista una intenciÃ³n guardada. El
         // backoff evita una tormenta de reintentos si Twitch o la clave fallan.
         private DateTime _nextAutoStartUtc = DateTime.MinValue;
         private int _autoStartFailures;
         private DateTime _noMediaSinceUtc = DateTime.MinValue;
 
         // Se espera a que el usuario deje de escribir antes de consultar el
-        // canal: así no se comprueban nombres a medio escribir.
+        // canal: asÃ­ no se comprueban nombres a medio escribir.
         private readonly DispatcherTimer _channelTimer;
         private DateTime _channelEditAt = DateTime.MinValue;
 
         // El canal y las Stream Keys se guardan en el almacenamiento local de la
-        // consola. No se envían a ningún servidor intermedio.
+        // consola. No se envÃ­an a ningÃºn servidor intermedio.
 
         public MainPage()
         {
@@ -129,9 +129,9 @@ namespace Plura
         private void CreatePlatforms()
         {
             // Solo redes que emiten con una Stream Key sobre un servidor de ingesta
-            // fijo. TikTok (URL por cuenta/región) y Plura (servidor propio) no
+            // fijo. TikTok (URL por cuenta/regiÃ³n) y Plura (servidor propio) no
             // encajan en el flujo de una sola clave y se han retirado.
-            // Twitch es el origen: la Xbox emite ahí con su función nativa y no
+            // Twitch es el origen: la Xbox emite ahÃ­ con su funciÃ³n nativa y no
             // aparece como tarjeta de destino.
             AddPlatform("kick", "Kick", "K", "#53FC18", "rtmps://fa723fc1b171.global-contribute.live-video.net:443/app", true);
             AddPlatform("youtube", "YouTube", "Y", "#FF0000", "rtmp://a.rtmp.youtube.com/live2/", false);
@@ -194,12 +194,12 @@ namespace Plura
 
             if (_consoleMode)
             {
-                // Una actualización rearranca el relay aunque la versión anterior
-                // hubiera quedado detenida; la configuración guardada se mantiene.
+                // Una actualizaciÃ³n rearranca el relay aunque la versiÃ³n anterior
+                // hubiera quedado detenida; la configuraciÃ³n guardada se mantiene.
                 _store.ApplyBuildMigration();
 
-                // Secuencia única: estado → Twitch → arranque automático con la
-                // configuración ya guardada en la consola.
+                // Secuencia Ãºnica: estado â†’ Twitch â†’ arranque automÃ¡tico con la
+                // configuraciÃ³n ya guardada en la consola.
                 var ignored = StartConsoleModeAsync();
             }
             else
@@ -274,20 +274,20 @@ namespace Plura
             if (_connecting) { return false; }
 
             _connecting = true;
-            SetObsStatus(null, "Conectando…");
+            SetObsStatus(null, "Conectandoâ€¦");
             try
             {
                 await _obs.ConnectAsync(host, port, ObsPasswordBox.Password);
                 _obsWasConnected = true;
-                SetObsStatus(true, "Conectado · " + host + ":" + port);
+                SetObsStatus(true, "Conectado Â· " + host + ":" + port);
                 App.Log("OBS connected to " + host + ":" + port);
-                if (notify) { ShowMessage("Conexión con OBS establecida."); }
+                if (notify) { ShowMessage("ConexiÃ³n con OBS establecida."); }
                 return true;
             }
             catch (Exception ex)
             {
                 _obsWasConnected = false;
-                SetObsStatus(false, "Sin conexión");
+                SetObsStatus(false, "Sin conexiÃ³n");
                 App.Log("OBS connect failed to " + host + ":" + port + " -> " + ex.GetType().Name + ": " + ex.Message);
                 if (notify) { ShowMessage("No se pudo conectar a OBS: " + ex.Message); }
                 return false;
@@ -340,13 +340,13 @@ namespace Plura
             catch (Exception ex)
             {
                 _obsWasConnected = false;
-                SetObsStatus(false, "Sin conexión");
+                SetObsStatus(false, "Sin conexiÃ³n");
 
                 var message = ex.Message ?? string.Empty;
                 if (message.IndexOf("vendor", StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     message = "OBS no tiene el plugin Multiple RTMP Output. " +
-                              "Instálalo, reinicia OBS y vuelve a conectar.";
+                              "InstÃ¡lalo, reinicia OBS y vuelve a conectar.";
                 }
 
                 ShowMessage("OBS: " + message);
@@ -368,8 +368,8 @@ namespace Plura
                         platform.BitrateText = FormatBitrate(main.BitrateBps);
                         platform.FpsText = main.Fps > 0
                             ? ((int)Math.Round(main.Fps)).ToString() + " fps"
-                            : "—";
-                        platform.DurationText = string.IsNullOrWhiteSpace(main.Duration) ? "—" : main.Duration;
+                            : "â€”";
+                        platform.DurationText = string.IsNullOrWhiteSpace(main.Duration) ? "â€”" : main.Duration;
                         _startedAt.Remove(platform.Id);
                     }
                     else if (!platform.IsBusy && !KeepStarting(platform))
@@ -407,8 +407,8 @@ namespace Plura
                     platform.BitrateText = FormatBitrate(target.BitrateBps);
                     platform.FpsText = target.Fps > 0
                         ? ((int)Math.Round(target.Fps)).ToString() + " fps"
-                        : "—";
-                    platform.DurationText = string.IsNullOrWhiteSpace(target.Duration) ? "—" : target.Duration;
+                        : "â€”";
+                    platform.DurationText = string.IsNullOrWhiteSpace(target.Duration) ? "â€”" : target.Duration;
                     _startedAt.Remove(platform.Id);
                 }
                 else if (!platform.IsBusy &&
@@ -422,7 +422,7 @@ namespace Plura
                 }
             }
 
-            // Si OBS dejó de transmitir por su cuenta, olvidamos la principal.
+            // Si OBS dejÃ³ de transmitir por su cuenta, olvidamos la principal.
             if (!mainActive && _primaryPlatform != null &&
                 !_primaryPlatform.IsBusy && !KeepStarting(_primaryPlatform))
             {
@@ -452,7 +452,7 @@ namespace Plura
 
         /// <summary>
         /// Margen de gracia tras pedir el inicio: el fork tarda ~1 s en publicar
-        /// las estadísticas, así que no marcamos Idle de inmediato.
+        /// las estadÃ­sticas, asÃ­ que no marcamos Idle de inmediato.
         /// </summary>
         private bool KeepStarting(PlatformViewModel platform)
         {
@@ -490,7 +490,7 @@ namespace Plura
                 {
                     await RefreshRelayAsync(false);
 
-                    // Cada ~6 s para que el título cambie en la app poco después
+                    // Cada ~6 s para que el tÃ­tulo cambie en la app poco despuÃ©s
                     // de cambiarlo en Twitch, sin consultar en cada tick.
                     if (++_channelTicks >= 3)
                     {
@@ -503,8 +503,8 @@ namespace Plura
                     _polling = false;
                 }
 
-                // Supervisor: si hay una emisión guardada y el relay cayó,
-                // vuelve a levantarla en cuanto Twitch esté en vivo.
+                // Supervisor: si hay una emisiÃ³n guardada y el relay cayÃ³,
+                // vuelve a levantarla en cuanto Twitch estÃ© en vivo.
                 try
                 {
                     await AutoRestartRelayIfNeededAsync();
@@ -521,7 +521,7 @@ namespace Plura
                 if (_obsWasConnected)
                 {
                     _obsWasConnected = false;
-                    SetObsStatus(false, "Desconectado · reintentando…");
+                    SetObsStatus(false, "Desconectado Â· reintentandoâ€¦");
                 }
 
                 // Reintenta cada ~10 s si hay host configurado.
@@ -592,7 +592,7 @@ namespace Plura
 
             if (ready.Count == 0)
             {
-                ShowMessage("Configura la clave de las plataformas activas (en Kick: clave de retransmisión).");
+                ShowMessage("Configura la clave de las plataformas activas (en Kick: clave de retransmisiÃ³n).");
                 return;
             }
 
@@ -600,7 +600,7 @@ namespace Plura
 
             if (incomplete.Count > 0)
             {
-                ShowMessage("Omitidas por configuración incompleta: " +
+                ShowMessage("Omitidas por configuraciÃ³n incompleta: " +
                     string.Join(", ", incomplete.Select(p => p.Name)));
             }
         }
@@ -642,7 +642,7 @@ namespace Plura
 
                     try
                     {
-                        ShowMessage("Iniciando transmisión principal (" + primary.Name + ")…");
+                        ShowMessage("Iniciando transmisiÃ³n principal (" + primary.Name + ")â€¦");
                         var endpoint = await _coordinator.StartPrimaryAsync(primary, _pageCts.Token);
                         ApplyAccountLabel(primary, endpoint);
 
@@ -651,7 +651,7 @@ namespace Plura
                         canStartTargets = await _obs.WaitForStreamActiveAsync(15000);
                         if (!canStartTargets)
                         {
-                            throw new ObsException("OBS no confirmó la transmisión principal.");
+                            throw new ObsException("OBS no confirmÃ³ la transmisiÃ³n principal.");
                         }
 
                         primary.IsLive = true;
@@ -706,7 +706,7 @@ namespace Plura
                 }
                 else if (primary != null && errors.Count == 0)
                 {
-                    errors.Add("La transmisión principal no llegó a estar activa.");
+                    errors.Add("La transmisiÃ³n principal no llegÃ³ a estar activa.");
                 }
 
                 if (errors.Count > 0)
@@ -747,13 +747,13 @@ namespace Plura
 
             if (_consoleMode)
             {
-                ShowMessage("En modo consola usa el botón Iniciar de arriba.");
+                ShowMessage("En modo consola usa el botÃ³n Iniciar de arriba.");
                 return;
             }
 
             if (platform.IsLive)
             {
-                ShowMessage(platform.Name + " ya está en vivo.");
+                ShowMessage(platform.Name + " ya estÃ¡ en vivo.");
                 return;
             }
 
@@ -774,7 +774,7 @@ namespace Plura
 
             if (_consoleMode)
             {
-                ShowMessage("En modo consola usa el botón Detener de arriba.");
+                ShowMessage("En modo consola usa el botÃ³n Detener de arriba.");
                 return;
             }
 
@@ -807,7 +807,7 @@ namespace Plura
         }
 
         /// <summary>
-        /// Detiene toda la sesión. Los destinos se paran antes que el stream
+        /// Detiene toda la sesiÃ³n. Los destinos se paran antes que el stream
         /// principal porque comparten el encoder de OBS.
         /// </summary>
         private async Task StopSessionAsync()
@@ -880,7 +880,7 @@ namespace Plura
             if (platform == _primaryPlatform)
             {
                 await StopSessionAsync();
-                ShowMessage("Se detuvo la plataforma principal; también se detuvieron los demás destinos.");
+                ShowMessage("Se detuvo la plataforma principal; tambiÃ©n se detuvieron los demÃ¡s destinos.");
                 return;
             }
 
@@ -916,13 +916,13 @@ namespace Plura
 
         private void ApplyModeVisibility()
         {
-            // Plura funciona únicamente en modo consola: la Xbox emite a Twitch
-            // con su función nativa y el motor local reparte la señal al resto.
+            // Plura funciona Ãºnicamente en modo consola: la Xbox emite a Twitch
+            // con su funciÃ³n nativa y el motor local reparte la seÃ±al al resto.
             ObsCard.Visibility = Visibility.Collapsed;
             XboxCard.Visibility = Visibility.Collapsed;
             StreamCard.Visibility = Visibility.Collapsed;
             ConsoleCard.Visibility = Visibility.Visible;
-            StartButton.Content = "▶  Iniciar";
+            StartButton.Content = "â–¶  Iniciar";
         }
 
         private Task StartConsoleRelayAsync()
@@ -931,8 +931,8 @@ namespace Plura
         }
 
         /// <summary>
-        /// Inicia el relay desde la UI o desde la sesión guardada al volver del
-        /// segundo plano. Guardar la intención permite reanudarlo sin PC.
+        /// Inicia el relay desde la UI o desde la sesiÃ³n guardada al volver del
+        /// segundo plano. Guardar la intenciÃ³n permite reanudarlo sin PC.
         /// </summary>
         private async Task StartConsoleRelayAsync(
             string explicitChannel, IList<string> explicitTargets, bool fromRestore)
@@ -1023,21 +1023,21 @@ namespace Plura
                 {
                     if (!fromRestore)
                     {
-                        ShowMessage("No hay destinos listos. Pega la clave de transmisión de al menos una plataforma (en Kick: clave de retransmisión).");
+                        ShowMessage("No hay destinos listos. Pega la clave de transmisiÃ³n de al menos una plataforma (en Kick: clave de retransmisiÃ³n).");
                     }
                     return;
                 }
 
-                // La intención se guarda ANTES de conectar: si Xbox mata la app
-                // a mitad de arranque, el supervisor podrá reanudar el relay.
+                // La intenciÃ³n se guarda ANTES de conectar: si Xbox mata la app
+                // a mitad de arranque, el supervisor podrÃ¡ reanudar el relay.
                 _store.SaveRelaySession(channel, targets.Select(t => t.Platform));
                 _store.SaveTwitchChannel(channel);
                 _store.SetRelayUserStopped(false);
 
-                ShowMessage("Iniciando relay local desde Twitch…");
+                ShowMessage("Iniciando relay local desde Twitchâ€¦");
                 App.Log("Starting relay: " + channel + " -> " +
                     string.Join(", ", targets.Select(t => t.Platform)));
-                // Token propio del relay: no muere si la página sale de pantalla.
+                // Token propio del relay: no muere si la pÃ¡gina sale de pantalla.
                 var status = await _relay.StartAsync(channel, targets, _relayCts.Token);
                 ApplyRelayStatus(status);
                 TrackRelayMedia(status);
@@ -1048,7 +1048,7 @@ namespace Plura
                 // cuando el jugador abre un juego o vuelve al dashboard.
                 BackgroundKeepAlive.Start();
 
-                var message = "Relay activo en la consola: Twitch → " +
+                var message = "Relay activo en la consola: Twitch â†’ " +
                     string.Join(" + ", targets.Select(t => t.Platform)) + ".";
                 if (incomplete.Count > 0)
                 {
@@ -1090,7 +1090,7 @@ namespace Plura
                 _nextAutoStartUtc = DateTime.MinValue;
                 _autoStartFailures = 0;
                 _noMediaSinceUtc = DateTime.MinValue;
-                ShowMessage("Relay detenido. La emisión de la Xbox a Twitch sigue activa.");
+                ShowMessage("Relay detenido. La emisiÃ³n de la Xbox a Twitch sigue activa.");
             }
             catch (Exception ex)
             {
@@ -1104,9 +1104,9 @@ namespace Plura
         }
 
         /// <summary>
-        /// Reanuda una emisión guardada cuando la app vuelve del segundo plano
-        /// o se abre de nuevo. Si el relay sigue vivo, solo renueva la sesión
-        /// de ejecución extendida.
+        /// Reanuda una emisiÃ³n guardada cuando la app vuelve del segundo plano
+        /// o se abre de nuevo. Si el relay sigue vivo, solo renueva la sesiÃ³n
+        /// de ejecuciÃ³n extendida.
         /// </summary>
         internal async Task RestoreRelaySessionAsync(bool forceExecution = false)
         {
@@ -1154,7 +1154,7 @@ namespace Plura
 
         /// <summary>
         /// Mantiene el estado de "sin media" para detectar un relay colgado
-        /// (RTMP aceptado pero sin segmentos útiles) y reiniciarlo.
+        /// (RTMP aceptado pero sin segmentos Ãºtiles) y reiniciarlo.
         /// </summary>
         private void TrackRelayMedia(RelayStatus status)
         {
@@ -1185,8 +1185,8 @@ namespace Plura
         }
 
         /// <summary>
-        /// Supervisor del relay. Respeta la intención guardada: si el usuario
-        /// pulsó Detener no hay sesión y no se reanuda nada.
+        /// Supervisor del relay. Respeta la intenciÃ³n guardada: si el usuario
+        /// pulsÃ³ Detener no hay sesiÃ³n y no se reanuda nada.
         /// </summary>
         private async Task AutoRestartRelayIfNeededAsync(bool ignoreGuards = false)
         {
@@ -1247,7 +1247,7 @@ namespace Plura
 
             var reason = stuck ? "reinicio por falta de media"
                        : relayFailed ? "reinicio por error de salida"
-                       : "reanudación automática";
+                       : "reanudaciÃ³n automÃ¡tica";
             App.Log("Auto-start relay (" + reason + "): " + session.Channel + " -> " +
                 string.Join(", ", session.Targets));
             _nextAutoStartUtc = DateTime.UtcNow.AddSeconds(
@@ -1257,7 +1257,7 @@ namespace Plura
 
         internal void PrepareForSuspension()
         {
-            // Una suspensión puede congelar un arranque en curso. Se liberan los
+            // Una suspensiÃ³n puede congelar un arranque en curso. Se liberan los
             // guardos para que ResumeRelayAfterBackground pueda reanudarlo.
             _restoringRelay = false;
             _isBusy = false;
@@ -1267,8 +1267,12 @@ namespace Plura
         internal void ResumeAfterBackground()
         {
             // El silencio de fondo puede haberse detenido al suspender: se
-            // rearma aquí también, no solo al entrar en segundo plano.
-            if (_relayRunning) { BackgroundKeepAlive.Start(); }
+            // rearma aqui tambien, no solo al entrar en segundo plano.
+            var session = _store.LoadRelaySession();
+            if (_relayRunning || (session != null && session.Active))
+            {
+                BackgroundKeepAlive.Start();
+            }
             if (_loaded && !_pollTimer.IsEnabled) { _pollTimer.Start(); }
             var ignored = RestoreRelaySessionAsync(true);
         }
@@ -1279,7 +1283,11 @@ namespace Plura
         /// </summary>
         internal void KeepAliveInBackground()
         {
-            if (_relayRunning) { BackgroundKeepAlive.Start(); }
+            var session = _store.LoadRelaySession();
+            if (_relayRunning || (session != null && session.Active))
+            {
+                BackgroundKeepAlive.Start();
+            }
         }
 
         private async Task StartConsoleModeAsync()
@@ -1291,7 +1299,7 @@ namespace Plura
         }
 
         /// <summary>
-        /// Si no hay una sesión guardada pero la consola ya tiene un canal y una
+        /// Si no hay una sesion guardada pero la consola ya tiene un canal y una
         /// Stream Key configurados, arranca igualmente al abrir la app. El usuario
         /// solo necesita pulsar Detener para impedirlo en el futuro.
         /// </summary>
@@ -1328,7 +1336,7 @@ namespace Plura
                 ApplyRelayStatus(status);
                 TrackRelayMedia(status);
 
-                if (string.Equals(BackendStatusText.Text, "Sin conexión", StringComparison.Ordinal) ||
+                if (string.Equals(BackendStatusText.Text, "Sin conexiÃ³n", StringComparison.Ordinal) ||
                     string.Equals(BackendStatusText.Text, "Sin probar", StringComparison.Ordinal))
                 {
                     BackendStatusText.Text = "Conectado";
@@ -1339,7 +1347,7 @@ namespace Plura
                 {
                     ShowMessage(status.Running
                         ? "Relay activo en " + status.Channel + "."
-                        : "El relay está detenido.");
+                        : "El relay estÃ¡ detenido.");
                 }
             }
             catch (Exception ex)
@@ -1356,15 +1364,15 @@ namespace Plura
                     platform.SetStatus(PlatformStatus.Idle);
                     platform.ResetStats();
                 }
-                BackendStatusText.Text = "Sin conexión";
+                BackendStatusText.Text = "Sin conexiÃ³n";
                 BackendStatusText.Foreground = new SolidColorBrush(Color.FromArgb(255, 255, 107, 122));
                 if (notify) { ShowMessage("Relay: " + ex.Message); }
             }
         }
 
         /// <summary>
-        /// Un destino solo está realmente en directo si RTMP sigue recibiendo
-        /// media reciente. El estado "running" por sí solo puede quedarse
+        /// Un destino solo estÃ¡ realmente en directo si RTMP sigue recibiendo
+        /// media reciente. El estado "running" por sÃ­ solo puede quedarse
         /// colgado cuando Xbox congela el proceso o el servidor RTMP deja de
         /// aceptar datos sin cerrar el socket.
         /// </summary>
@@ -1391,7 +1399,7 @@ namespace Plura
                 return false;
             }
 
-            // Durante los primeros segundos no hay métricas todavía; no hay que
+            // Durante los primeros segundos no hay mÃ©tricas todavÃ­a; no hay que
             // reiniciar un relay que acaba de arrancar.
             if (status.UptimeSeconds <= 15) { return true; }
             return status.Outputs.All(IsOutputSending);
@@ -1474,7 +1482,7 @@ namespace Plura
                     platform.BitrateText = FormatBitrate(output.BitrateKbps * 1000.0);
                     platform.FpsText = output.Fps > 0
                         ? Math.Round(output.Fps).ToString() + " fps"
-                        : "—";
+                        : "â€”";
                     platform.DurationText = FormatDuration(
                         output.DurationSeconds > 0
                             ? output.DurationSeconds
@@ -1499,14 +1507,14 @@ namespace Plura
                 {
                     var parts = status.Outputs
                         .Select(o => o.Platform + ": " + o.State +
-                                     (IsOutputSending(o) ? " · enviando" : " · sin señal") +
+                                     (IsOutputSending(o) ? " Â· enviando" : " Â· sin seÃ±al") +
                                      (string.IsNullOrWhiteSpace(o.Error)
                                          ? string.Empty
                                          : " (" + o.Error + ")"))
                         .ToList();
                     RelayDetailText.Text = "Canal " + status.Channel +
-                        (parts.Count > 0 ? " · " + string.Join(" · ", parts) : string.Empty) +
-                        ((status.Error ?? string.Empty).Length > 0 ? " · " + status.Error : string.Empty);
+                        (parts.Count > 0 ? " Â· " + string.Join(" Â· ", parts) : string.Empty) +
+                        ((status.Error ?? string.Empty).Length > 0 ? " Â· " + status.Error : string.Empty);
                 }
                 else if (!string.IsNullOrWhiteSpace(status.Error))
                 {
@@ -1518,9 +1526,9 @@ namespace Plura
         }
 
         /// <summary>
-        /// Muestra en la cabecera y en la tarjeta de estado el título real del
+        /// Muestra en la cabecera y en la tarjeta de estado el tÃ­tulo real del
         /// directo de Twitch. Se llama tanto al consultar Twitch como al leer el
-        /// estado del relay, así que el cambio se refleja aunque la app esté
+        /// estado del relay, asÃ­ que el cambio se refleja aunque la app estÃ©
         /// emitiendo en segundo plano.
         /// </summary>
         private void SetStreamTitle(string title)
@@ -1530,8 +1538,8 @@ namespace Plura
             if (!hasTitle)
             {
                 clean = _channelInfo != null && _channelInfo.Live
-                    ? "El directo de Twitch todavía no tiene título"
-                    : "Esperando el título de Twitch…";
+                    ? "El directo de Twitch todavÃ­a no tiene tÃ­tulo"
+                    : "Esperando el tÃ­tulo de Twitchâ€¦";
             }
 
             if (string.Equals(clean, _lastDisplayedTitle, StringComparison.Ordinal)) { return; }
@@ -1541,8 +1549,8 @@ namespace Plura
             ChannelTitleText.Text = clean;
             HeaderTitleText.Text = clean;
             TitleSourceText.Text = hasTitle
-                ? "Copiado automáticamente de Twitch · cambia al instante si lo editas allí."
-                : "Cuando pongas título al directo en Twitch aparecerá aquí automáticamente.";
+                ? "Copiado automÃ¡ticamente de Twitch Â· cambia al instante si lo editas allÃ­."
+                : "Cuando pongas tÃ­tulo al directo en Twitch aparecerÃ¡ aquÃ­ automÃ¡ticamente.";
 
             if (changed)
             {
@@ -1560,7 +1568,7 @@ namespace Plura
                 _channelInfo = null;
                 ClearChannelAvatar();
                 ChannelAvatarFallback.Text = "T";
-                ChannelStatusText.Text = "Escribe tu canal cuando quieras; se guarda automáticamente.";
+                ChannelStatusText.Text = "Escribe tu canal cuando quieras; se guarda automÃ¡ticamente.";
                 ChannelStatusText.Foreground = new SolidColorBrush(Color.FromArgb(255, 155, 155, 164));
                 SetStreamTitle(string.Empty);
                 _channelChecking = false;
@@ -1577,7 +1585,7 @@ namespace Plura
             {
                 var info = await _relay.CheckChannelAsync(login, _pageCts.Token);
 
-                // Si el usuario cambió de canal mientras se consultaba, se
+                // Si el usuario cambiÃ³ de canal mientras se consultaba, se
                 // descarta la respuesta anterior.
                 if (!string.Equals(login, NormalizeTwitchLogin(TwitchChannelBox.Text),
                         StringComparison.OrdinalIgnoreCase))
@@ -1591,15 +1599,15 @@ namespace Plura
 
                 if (info.Live)
                 {
-                    ChannelStatusText.Text = "EN VIVO · " + info.DisplayName +
+                    ChannelStatusText.Text = "EN VIVO Â· " + info.DisplayName +
                         (info.Viewers > 0
-                            ? " · " + info.Viewers.ToString("N0") + " espectadores"
+                            ? " Â· " + info.Viewers.ToString("N0") + " espectadores"
                             : string.Empty);
                     ChannelStatusText.Foreground = new SolidColorBrush(Color.FromArgb(255, 126, 232, 160));
                 }
                 else
                 {
-                    ChannelStatusText.Text = "Fuera de línea · " + info.DisplayName;
+                    ChannelStatusText.Text = "Fuera de lÃ­nea Â· " + info.DisplayName;
                     ChannelStatusText.Foreground = new SolidColorBrush(Color.FromArgb(255, 255, 176, 32));
                 }
 
@@ -1609,7 +1617,7 @@ namespace Plura
                 {
                     ShowMessage(info.Live
                         ? "Canal en vivo: " + info.DisplayName + "."
-                        : "El canal está fuera de línea. Inicia la emisión en la Xbox.");
+                        : "El canal estÃ¡ fuera de lÃ­nea. Inicia la emisiÃ³n en la Xbox.");
                 }
             }
             catch (Exception ex)
@@ -1649,11 +1657,11 @@ namespace Plura
             }
 
             // Va a cambiar la foto: se deja la inicial visible hasta que la
-            // imagen esté lista.
+            // imagen estÃ© lista.
             ChannelAvatarFallback.Visibility = Visibility.Visible;
             ChannelAvatarImage.Background = new SolidColorBrush(Color.FromArgb(255, 0x1E, 0x1E, 0x22));
 
-            // 1) El backend ya descargó la foto y la manda en base64. Así la
+            // 1) El backend ya descargÃ³ la foto y la manda en base64. AsÃ­ la
             //    consola no depende de poder llegar a la CDN de Twitch.
             var base64 = (info.AvatarBase64 ?? string.Empty).Trim();
             if (base64.Length > 0)
@@ -1686,7 +1694,7 @@ namespace Plura
                 }
             }
 
-            // 2) Respaldo: usar directamente la URL pública de la foto de Twitch.
+            // 2) Respaldo: usar directamente la URL pÃºblica de la foto de Twitch.
             _avatarFallbacks.Clear();
 
             if (url.Length > 0 &&
@@ -1760,7 +1768,7 @@ namespace Plura
 
         private void ChannelAvatarImage_ImageFailed(object sender, ExceptionRoutedEventArgs e)
         {
-            // Si la foto no carga (sin red, URL caída) se prueba el siguiente
+            // Si la foto no carga (sin red, URL caÃ­da) se prueba el siguiente
             // respaldo y, si no queda ninguno, se deja la inicial del canal.
             App.Log("Avatar image failed: " + (e != null ? e.ErrorMessage : string.Empty));
             ChannelAvatarImage.Background = new SolidColorBrush(Color.FromArgb(255, 0x1E, 0x1E, 0x22));
@@ -1794,7 +1802,7 @@ namespace Plura
                 var login = NormalizeTwitchLogin(text);
                 if (!IsValidTwitchLogin(login))
                 {
-                    ShowMessage("El portapapeles no contiene un canal de Twitch válido. Copia algo como twitch.tv/tu_canal.");
+                    ShowMessage("El portapapeles no contiene un canal de Twitch vÃ¡lido. Copia algo como twitch.tv/tu_canal.");
                     return;
                 }
 
@@ -1893,7 +1901,7 @@ namespace Plura
 
         private static string FormatDuration(int seconds)
         {
-            if (seconds <= 0) { return "—"; }
+            if (seconds <= 0) { return "â€”"; }
 
             var span = TimeSpan.FromSeconds(seconds);
             return span.TotalHours >= 1
@@ -1949,7 +1957,7 @@ namespace Plura
         private async void TestBackend_Click(object sender, RoutedEventArgs e)
         {
             TestBackendButton.IsEnabled = false;
-            BackendStatusText.Text = "Comprobando…";
+            BackendStatusText.Text = "Comprobandoâ€¦";
             BackendStatusText.Foreground = new SolidColorBrush(Color.FromArgb(255, 155, 155, 164));
 
             try
@@ -1958,7 +1966,7 @@ namespace Plura
                 if (login.Length > 0)
                 {
                     var info = await _relay.CheckChannelAsync(login, _pageCts.Token);
-                    BackendStatusText.Text = info.Live ? "Listo · canal en vivo" : "Listo · canal fuera de línea";
+                    BackendStatusText.Text = info.Live ? "Listo Â· canal en vivo" : "Listo Â· canal fuera de lÃ­nea";
                 }
                 else
                 {
@@ -1966,7 +1974,7 @@ namespace Plura
                 }
 
                 BackendStatusText.Foreground = new SolidColorBrush(Color.FromArgb(255, 126, 232, 160));
-                ShowMessage("El motor local está listo: no se necesita PC ni backend.");
+                ShowMessage("El motor local estÃ¡ listo: no se necesita PC ni backend.");
             }
             catch (Exception ex)
             {
@@ -2028,14 +2036,14 @@ namespace Plura
                 var text = (await content.GetTextAsync()).Trim();
                 if (text.Length == 0)
                 {
-                    ShowMessage("La " + keyName + " del portapapeles está vacía.");
+                    ShowMessage("La " + keyName + " del portapapeles estÃ¡ vacÃ­a.");
                     return;
                 }
 
                 var box = FindDescendant<PasswordBox>(button.Parent as DependencyObject);
                 if (box == null)
                 {
-                    ShowMessage("No se encontró el campo de " + keyName + ".");
+                    ShowMessage("No se encontrÃ³ el campo de " + keyName + ".");
                     return;
                 }
 
@@ -2213,7 +2221,7 @@ namespace Plura
                     Platforms.Any(p => p.IsLive || p.Status == PlatformStatus.Starting);
             }
 
-            StartButton.Content = _relayRunning ? "↻  Reiniciar" : "▶  Iniciar";
+            StartButton.Content = _relayRunning ? "â†»  Reiniciar" : "â–¶  Iniciar";
 
             UpdateGlobalStatus();
             UpdateStartIndicator();
@@ -2260,7 +2268,7 @@ namespace Plura
             else
             {
                 SelectionSummary.Text = (_consoleMode ? "Destinos: " : "Seleccionadas: ") +
-                                        string.Join(" · ", selected);
+                                        string.Join(" Â· ", selected);
                 SelectionSummary.Foreground = new SolidColorBrush(Color.FromArgb(255, 244, 244, 246));
             }
         }
@@ -2269,10 +2277,10 @@ namespace Plura
         {
             var text = (value ?? string.Empty).Trim();
             if (text.Length <= max) { return text; }
-            return text.Substring(0, max - 1) + "…";
+            return text.Substring(0, max - 1) + "â€¦";
         }
 
-        /// <summary>Indicador junto a Iniciar: emisión de Twitch, relay y errores.</summary>
+        /// <summary>Indicador junto a Iniciar: emisiÃ³n de Twitch, relay y errores.</summary>
         private void UpdateStartIndicator()
         {
             if (!_loaded || StartStatusText == null) { return; }
@@ -2291,14 +2299,14 @@ namespace Plura
 
             if (!string.IsNullOrWhiteSpace(relayError))
             {
-                text = "ERROR RELAY · " + ShortText(relayError, 26);
+                text = "ERROR RELAY Â· " + ShortText(relayError, 26);
                 r = 255; g = 107; b = 122;
                 br = 70; bg = 16; bb = 28;
             }
             else if (_relayRunning)
             {
                 // El relay puede estar ""running"" antes de recibir el primer
-                // segmento útil. Solo mostramos verde cuando hay media real.
+                // segmento Ãºtil. Solo mostramos verde cuando hay media real.
                 var flowing = _relayStatus?.Outputs != null &&
                               _relayStatus.Outputs.Count > 0 &&
                               _relayStatus.Outputs.All(IsOutputSending);
@@ -2312,37 +2320,37 @@ namespace Plura
             }
             else if (_isBusy)
             {
-                text = "INICIANDO…";
+                text = "INICIANDOâ€¦";
                 r = 255; g = 176; b = 32;
                 br = 42; bg = 34; bb = 16;
             }
             else if (!string.IsNullOrWhiteSpace(_channelCheckError))
             {
-                text = "SIN TWITCH · " + ShortText(_channelCheckError, 24);
+                text = "SIN TWITCH Â· " + ShortText(_channelCheckError, 24);
                 r = 255; g = 107; b = 122;
                 br = 70; bg = 16; bb = 28;
             }
             else if (_channelChecking)
             {
-                text = "COMPROBANDO…";
+                text = "COMPROBANDOâ€¦";
                 r = 255; g = 176; b = 32;
                 br = 42; bg = 34; bb = 16;
             }
             else if (_channelInfo != null && _channelInfo.Live)
             {
-                text = "EN VIVO · SIN RELAY";
+                text = "EN VIVO Â· SIN RELAY";
                 r = 255; g = 176; b = 32;
                 br = 42; bg = 34; bb = 16;
             }
             else if (_channelInfo != null)
             {
-                text = "FUERA DE LÍNEA";
+                text = "FUERA DE LÃNEA";
                 r = 155; g = 155; b = 164;
                 br = 30; bg = 30; bb = 34;
             }
             else
             {
-                text = "COMPROBANDO…";
+                text = "COMPROBANDOâ€¦";
                 r = 155; g = 155; b = 164;
                 br = 30; bg = 30; bb = 34;
             }
@@ -2380,7 +2388,7 @@ namespace Plura
                 GlobalStatusPill.Background = new SolidColorBrush(Color.FromArgb(255, 255, 176, 32));
                 GlobalStatusDot.Fill = new SolidColorBrush(Color.FromArgb(255, 5, 5, 6));
                 GlobalStatusText.Foreground = new SolidColorBrush(Color.FromArgb(255, 5, 5, 6));
-                GlobalStatusText.Text = "CANAL EN VIVO · PULSA INICIAR";
+                GlobalStatusText.Text = "CANAL EN VIVO Â· PULSA INICIAR";
                 return;
             }
 
@@ -2389,14 +2397,14 @@ namespace Plura
                 GlobalStatusPill.Background = new SolidColorBrush(Color.FromArgb(255, 230, 0, 35));
                 GlobalStatusDot.Fill = new SolidColorBrush(Color.FromArgb(255, 5, 5, 6));
                 GlobalStatusText.Foreground = new SolidColorBrush(Color.FromArgb(255, 5, 5, 6));
-                GlobalStatusText.Text = "EN VIVO · " + string.Join(" + ", live);
+                GlobalStatusText.Text = "EN VIVO Â· " + string.Join(" + ", live);
             }
             else if (Platforms.Any(p => p.Status == PlatformStatus.Starting))
             {
                 GlobalStatusPill.Background = new SolidColorBrush(Color.FromArgb(255, 255, 176, 32));
                 GlobalStatusDot.Fill = new SolidColorBrush(Color.FromArgb(255, 5, 5, 6));
                 GlobalStatusText.Foreground = new SolidColorBrush(Color.FromArgb(255, 5, 5, 6));
-                GlobalStatusText.Text = "TRANSMITIENDO…";
+                GlobalStatusText.Text = "TRANSMITIENDOâ€¦";
             }
             else
             {
@@ -2481,7 +2489,7 @@ namespace Plura
 
         private static string FormatBitrate(double bitsPerSecond)
         {
-            if (bitsPerSecond <= 0) { return "—"; }
+            if (bitsPerSecond <= 0) { return "â€”"; }
             var kbps = bitsPerSecond / 1000.0;
             return kbps >= 1000
                 ? (kbps / 1000.0).ToString("0.00") + " Mbps"

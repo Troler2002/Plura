@@ -111,7 +111,7 @@ namespace Plura.Services.Streaming.OnDevice
         public async Task<RelayStatus> StopAsync(CancellationToken token)
         {
             StopHealthTimer();
-            BackgroundKeepAlive.Stop("relay-stop");
+            // Keep-alive lo controla MainPage (Stop del usuario). No lo detengas en reinicios internos.
             OutputWorker[] workers;
             CancellationTokenSource runCts;
             IDisposable session;
@@ -685,6 +685,7 @@ namespace Plura.Services.Streaming.OnDevice
                 foreach (var worker in stale)
                 {
                     try { worker.Cts?.Cancel(); } catch { }
+                    try { worker.Publisher?.Dispose(); } catch { }
                 }
                 App.Log("Relay self-heal: " +
                         string.Join(", ", replacements.Select(r => r.Key)));

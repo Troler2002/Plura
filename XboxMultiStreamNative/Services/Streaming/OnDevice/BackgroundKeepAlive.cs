@@ -1,9 +1,7 @@
 ﻿using System;
 using System.Threading;
-using Windows.ApplicationModel.Core;
 using Windows.Media.Core;
 using Windows.Media.Playback;
-using Windows.UI.Core;
 
 namespace Plura.Services.Streaming.OnDevice
 {
@@ -133,11 +131,7 @@ namespace Plura.Services.Streaming.OnDevice
             }
 
             App.Log("Background keep-alive rearm: " + reason);
-            RunOnUi(RearmOnUi);
-        }
 
-        private static void RearmOnUi()
-        {
             MediaPlayer next;
             try
             {
@@ -164,35 +158,13 @@ namespace Plura.Services.Streaming.OnDevice
             DisposePlayer(previous);
         }
 
-        private static void RunOnUi(DispatchedHandler action)
-        {
-            try
-            {
-                var dispatcher = CoreApplication.MainView == null ||
-                                 CoreApplication.MainView.CoreWindow == null
-                    ? null
-                    : CoreApplication.MainView.CoreWindow.Dispatcher;
-                if (dispatcher == null || dispatcher.HasThreadAccess)
-                {
-                    action();
-                    return;
-                }
-                var ignored = dispatcher.RunAsync(CoreDispatcherPriority.Normal, action);
-            }
-            catch (Exception ex)
-            {
-                App.Log("Background keep-alive UI dispatch failed: " + ex.Message);
-                try { action(); } catch { }
-            }
-        }
-
         private static MediaPlayer CreatePlayer()
         {
             var player = new MediaPlayer
             {
                 AudioCategory = MediaPlayerAudioCategory.Media,
                 IsLoopingEnabled = true,
-                Volume = 1
+                Volume = 0.01
             };
             player.PlaybackSession.PlaybackStateChanged += PlaybackStateChanged;
             player.MediaFailed += MediaFailed;
